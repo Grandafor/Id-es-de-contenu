@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendrier 30 Jours</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: colonne unique, formulaire en haut, puis 4 semaines thématiques en cartes-jours. */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --fg:#16211C; --muted:#5B6B63; --line:#D9E0DB;
+  --accent:#0F766E; --accent-fg:#FFFFFF; --warm:#C77D0A; --soft:#E3F1EE; color-scheme:light;
+  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1613; --surface:#18221E; --fg:#E8EFEB; --muted:#9BAAA2; --line:#2A3832;
+  --accent:#3FBFB0; --accent-fg:#0B1410; --warm:#E9B050; --soft:#1B2F2B; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0F1613; --surface:#18221E; --fg:#E8EFEB; --muted:#9BAAA2; --line:#2A3832;
+  --accent:#3FBFB0; --accent-fg:#0B1410; --warm:#E9B050; --soft:#1B2F2B; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto;min-width:0}
+h1{font-family:var(--font-display);font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.05;margin:0 0 10px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-family:var(--font-display);font-size:1.25rem;margin:0}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 24px}
+form{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;min-width:0}
+input,select{font:inherit;font-size:.95rem;text-transform:none;letter-spacing:0;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:6px;padding:10px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg)}
+button.ghost{background:transparent;color:var(--accent)}
+button.small{padding:5px 10px;font-size:.8rem}
+.bar{display:flex;gap:14px;align-items:center;margin:28px 0 8px;flex-wrap:wrap}
+.track{flex:1;min-width:140px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.week{margin-top:30px}
+.whead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--fg);padding-bottom:8px;margin-bottom:12px}
+.wtag{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--warm);font-weight:600}
+.wdesc{color:var(--muted);font-size:.9rem}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.day.done{opacity:.55}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dnum{font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums}
+.ddate{color:var(--muted);font-size:.8rem}
+.fmt{display:inline-block;background:var(--soft);color:var(--accent);font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;width:max-content}
+.day h3{margin:0;font-size:1rem;line-height:1.3}
+.hook{margin:0;color:var(--muted);font-size:.9rem}
+.cta{margin:0;font-size:.85rem}
+.cta b{color:var(--warm)}
+.row{display:flex;gap:8px;margin-top:auto;padding-top:6px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
+.chk input{width:auto}
+.pro-badge{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;background:var(--warm);color:var(--bg);padding:2px 8px;border-radius:99px;align-self:center}
+.lock{margin-top:30px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px}
+.lock h2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lock ul{margin:0;padding-left:1.1rem;color:var(--muted)}
+.lock li{margin:2px 0}
+.price{font-family:var(--font-display);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.price small{font-size:.85rem;color:var(--muted);font-weight:500;font-family:var(--font-body)}
+a.buy{display:inline-block;text-decoration:none;background:var(--accent);color:var(--accent-fg);font-weight:600;border-radius:6px;padding:10px 16px}
+a.buy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.code{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.code label{flex:1;min-width:200px}
+.hint{font-size:.82rem;color:var(--muted);margin:0}
+.err{color:var(--warm)}
+.locked-day{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:8px;background:var(--surface)}
+.rest{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:8px}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Calendrier 30 Jours</h1>
+  <p class="lead">Tu ne sais pas quoi publier ? Décris ta niche, choisis ta plateforme et reçois 30 jours d’idées prêtes à tourner : format, accroche et appel à l’action pour chaque jour.</p>
+
+  <form id="f">
+    <label for="niche">Ta niche<input id="niche" value="design de miniatures" required></label>
+    <label for="aud">Ton audience<input id="aud" value="les jeunes créateurs YouTube" required></label>
+    <label for="plat">Plateforme
+      <select id="plat"><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>LinkedIn</option><option>YouTube Shorts</option></select></label>
+    <label for="goal">Objectif
+      <select id="goal"><option value="audience">Gagner des abonnés</option><option value="vente">Vendre une offre</option><option value="confiance">Créer de la confiance</option></select></label>
+    <label for="freq">Publications par semaine
+      <select id="freq"><option value="3">3 (lun, mer, ven)</option><option value="5" selected>5 (lun à ven)</option><option value="7">7 (tous les jours)</option></select></label>
+    <label for="start">Date de départ<input type="date" id="start"></label>
+    <div class="actions">
+      <button type="submit">Générer mon calendrier</button>
+      <button type="button" class="ghost" id="copyAll">Copier le plan</button>
+      <span class="count" id="msg" role="status"></span>
+    </div>
+  </form>
+
+  <div class="bar"><h2>Mon plan</h2><div class="track"><div class="fill" id="fill"></div></div><span class="count" id="prog"></span></div>
+  <div id="out"></div>
+  <div id="lockbox"></div>
+</div>
+
+<script>
+(function(){
+var WEEKS=[
+ {tag:"Semaine 1",name:"Attirer",desc:"Parler des problèmes de ton audience pour être trouvé.",items:[
+  ["edu","3 erreurs que font {a} en {n}","Si tu fais ça, tu perds du temps et des vues."],
+  ["interact","Sondage : ton plus gros blocage en {n} ?","Réponds en commentaire, je choisis le sujet de la semaine."],
+  ["edu","Mythe ou réalité sur {n}","On t’a menti sur ce point depuis le début."],
+  ["story","Pourquoi je me suis lancé dans {n}","Il y a un moment où tout a basculé pour moi."],
+  ["edu","L’outil gratuit que j’utilise pour {n}","Zéro budget, résultat pro."],
+  ["proof","Avant / après : un résultat en {n}","Regarde la différence en quelques secondes."],
+  ["interact","Pose-moi tes questions sur {n}","Je réponds à toutes les questions en story ou en commentaire."]]},
+ {tag:"Semaine 2",name:"Prouver",desc:"Montrer ce que tu sais faire avec des contenus utiles.",items:[["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""]]},
+ {tag:"Semaine 3",name:"Connecter",desc:"Montrer les coulisses pour créer un lien humain.",items:[["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""]]},
+ {tag:"Semaine 4",name:"Convertir",desc:"Proposer ton offre à ceux qui te font déjà confiance.",items:[["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""],["edu","",""]]}
+];
+var BILAN=[["story","",""],["interact","",""]];
+var FMT={
+ "Instagram":{edu:"Carrousel",interact:"Story sondage",story:"Reel",proof:"Carrousel avant/après",offer:"Reel + story"},
+ "TikTok":{edu:"Vidéo 30 s",interact:"Vidéo question",story:"Vidéo face caméra",proof:"Vidéo avant/après",offer:"Vidéo démo"},
+ "Facebook":{edu:"Post + visuel",interact:"Sondage",story:"Texte + photo",proof:"Photo avant/après",offer:"Post + lien"},
+ "LinkedIn":{edu:"Post texte",interact:"Sondage",story:"Post récit",proof:"Étude de cas",offer:"Post + CTA"},
+ "YouTube Shorts":{edu:"Short 45 s",interact:"Short réponse",story:"Short face caméra",proof:"Short avant/après",offer:"Short démo"}
+};
+var CTA={audience:"Abonne-toi pour ne pas rater la suite.",vente:"Écris « INFO » en message privé.",confiance:"Enregistre ce contenu pour plus tard."};
+var KEY="cal30-done-v1";
+/* À personnaliser : lien de ta page de vente et prix affiché. */
+var PURCHASE_URL="https://example.com/ton-lien-de-vente";
+var PRICE="9 $";
+var FREE_WEEKS=1;
+var isPro=false;
+var plan=[];
+
+function nextMonday(){var d=new Date();var add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);return d}
+function iso(d){var m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");return d.getFullYear()+"-"+m+"-"+j}
+function fill(s,n,a){return s.replace(/\{n\}/g,n).replace(/\{a\}/g,a)}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function dayText(p){return "Jour "+p.n+" ("+p.date+") — "+p.fmt+"\n"+p.title+"\nAccroche : "+p.hook+"\nAppel à l’action : "+p.cta}
+function copy(t,btn){
+  var done=function(){var o=btn.textContent;btn.textContent="Copié";setTimeout(function(){btn.textContent=o},1400)};
+  try{navigator.clipboard.writeText(t).then(done,function(){fallback(t,done)})}catch(e){fallback(t,done)}
+}
+function fallback(t,done){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove()}
+
+function build(){
+  var n=document.getElementById("niche").value.trim()||"ta niche";
+  var a=document.getElementById("aud").value.trim()||"ton audience";
+  var pl=document.getElementById("plat").value;
+  var goal=document.getElementById("goal").value;
+  var freq=+document.getElementById("freq").value;
+  var sv=document.getElementById("start").value;
+  var start=sv?new Date(sv+"T12:00:00"):nextMonday();
+  var pattern={3:[0,2,4],5:[0,1,2,3,4],7:[0,1,2,3,4,5,6]}[freq];
+  var fm=new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+  plan=[];
+  for(var i=0;i<30;i++){
+    var w=Math.floor(i/7),k=i%7,d=new Date(start);d.setDate(d.getDate()+i);
+    var post=(w<4&&pattern.indexOf(k)>-1)||(w>=4&&i-28<2&&pattern.indexOf(i-28)>-1);
+    var it=w<4?WEEKS[w].items[k]:BILAN[i-28];
+    var p={n:i+1,week:Math.min(w,4),date:fm.format(d),post:post};
+    if(post){p.type=it[0];p.fmt=FMT[pl][it[0]];p.title=fill(it[1],n,a);p.hook=fill(it[2],n,a);
+      p.cta=it[0]==="offer"?CTA.vente:CTA[goal]}
+    plan.push(p);
+  }
+  render();
+}
+function render(){
+  var done=load(),out=document.getElementById("out");out.innerHTML="";
+  var totalPosts=plan.filter(function(p){return p.post&&(isPro||p.week<FREE_WEEKS)}).length;
+  for(var w=0;w<5;w++){
+    var days=plan.filter(function(p){return p.week===w});if(!days.length)continue;
+    var sec=document.createElement("section");sec.className="week";
+    var meta=w<4?WEEKS[w]:{tag:"Jours 29-30",name:"Bilan",desc:"Faire le point et préparer la suite."};
+    var locked=!isPro&&w>=FREE_WEEKS;
+    sec.innerHTML='<div class="whead"><span class="wtag">'+meta.tag+'</span><h2>'+meta.name+'</h2>'+(locked?'<span class="pro-badge">Pro</span>':'')+'<span class="wdesc">'+meta.desc+'</span></div>';
+    var grid=document.createElement("div");grid.className="days";
+    days.forEach(function(p){
+      var el=document.createElement("article");
+      if(locked){el.className="locked-day";el.innerHTML='<span>Jour '+p.n+'</span><span>'+p.date+(p.post?' · contenu Pro':' · repos')+'</span>';grid.appendChild(el);return}
+      if(!p.post){el.className="rest";el.innerHTML='<span>Jour '+p.n+'</span><span>'+p.date+' · repos</span>';grid.appendChild(el);return}
+      el.className="day"+(done[p.n]?" done":"");
+      el.innerHTML='<div class="dtop"><span class="dnum">Jour '+p.n+'</span><span class="ddate">'+p.date+'</span></div>'+
+        '<span class="fmt"></span><h3></h3><p class="hook"></p><p class="cta"><b>Action :</b> </p>'+
+        '<div class="row"><label class="chk"><input type="checkbox" '+(done[p.n]?"checked":"")+'> Publié</label><button type="button" class="ghost small">Copier</button></div>';
+      el.querySelector(".fmt").textContent=p.fmt;
+      el.querySelector("h3").textContent=p.title;
+      el.querySelector(".hook").textContent="« "+p.hook+" »";
+      el.querySelector(".cta").appendChild(document.createTextNode(p.cta));
+      el.querySelector("input").addEventListener("change",function(e){var d=load();if(e.target.checked)d[p.n]=1;else delete d[p.n];save(d);el.classList.toggle("done",e.target.checked);progress(totalPosts)});
+      el.querySelector("button").addEventListener("click",function(e){copy(dayText(p),e.target)});
+      grid.appendChild(el);
+    });
+    sec.appendChild(grid);out.appendChild(sec);
+  }
+  renderLock();
+  progress(totalPosts);
+}
+function renderLock(){
+  var box=document.getElementById("lockbox");box.innerHTML="";
+  var s=document.createElement("section");s.className="lock";
+  s.innerHTML='<h2>Débloque les 30 jours <span class="pro-badge">Pro</span></h2>'+
+   '<div><span class="price"></span> <small>paiement unique</small></div>'+
+   '<ul><li>Semaines 2 à 4 et bilan : 23 jours de contenu en plus</li><li>Tutos, preuves sociales, coulisses et offre</li><li>Copie de tout le plan en un clic</li></ul>'+
+   '<div><a class="buy" target="_blank" rel="noopener" href="">Acheter la version complète</a></div>'+
+   '<p class="hint">Après l’achat, tu télécharges le fichier complet. Il s’ouvre dans ton navigateur, sans code ni compte.</p>';
+  s.querySelector(".price").textContent=PRICE;
+  s.querySelector("a.buy").href=PURCHASE_URL;
+  box.appendChild(s);
+}
+function progress(total){
+  var d=load(),c=plan.filter(function(p){return p.post&&d[p.n]}).length;
+  document.getElementById("prog").textContent=c+" / "+total+" publiés";
+  document.getElementById("fill").style.width=(total?c/total*100:0)+"%";
+}
+document.getElementById("start").value=iso(nextMonday());
+document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();build();document.getElementById("msg").textContent="Plan généré."});
+document.getElementById("copyAll").addEventListener("click",function(e){
+  if(!plan.length)build();
+  copy(plan.filter(function(p){return p.post&&(isPro||p.week<FREE_WEEKS)}).map(dayText).join("\n\n"),e.target);
+});
+build();
+})();
+</script>
+
+</body>
+</html>
